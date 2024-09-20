@@ -172,7 +172,6 @@ public:
     }
 
 
-
     /// \brief  Open a file with the specified name, using the specified open mode.
     /// \param filename A pointer to a C-style string containing the name of the file to be opened.
     /// \param mode     A pointer to a C-style string specifying the mode to be used to open the file.
@@ -401,7 +400,7 @@ public:
     /// \param dir  The position to which off is added. Can be one of
     ///             std::ios_base::beg, std::ios_base::cur, std::ios_base::end.
     /// \return Zero on success, non-zero otherwise.
-    int seek(std::streamoff off, std::ios_base::seekdir dir)
+    int seek(off_t off, std::ios_base::seekdir dir)
     {
         int origin{dir == std::ios_base::beg ? SEEK_SET : dir == std::ios_base::cur ? SEEK_CUR : SEEK_END};
 #if defined(_WIN32)
@@ -410,6 +409,16 @@ public:
         return fseeko(_file, off, origin);
 #else
         return std::fseek(_file, static_cast<long>(off), origin);
+#endif
+    }
+
+    int seek(off_t pos)
+    {
+#if defined(_WIN32)
+        return _fseeki64(_file, static_cast<__int64_t>(pos), SEEK_SET);
+#elif defined(__APPLE__) || defined(__linux__)
+        return fseeko(_file, pos, SEEK_SET);
+#else
 #endif
     }
 
